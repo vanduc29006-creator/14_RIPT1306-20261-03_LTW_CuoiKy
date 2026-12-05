@@ -5,17 +5,17 @@
 **Thành viên:** Nguyễn Văn Đức - B25DCCC300  
 **Đề tài:** Website giới thiệu phòng trọ và quản lý vận hành nhà trọ
 
-Ứng dụng gồm giao diện React/Vite, API Express và cơ sở dữ liệu MongoDB. Các màn hình được viết bằng tiếng Việt; dữ liệu tiền tệ hiển thị theo VND.
+Ứng dụng gồm giao diện React/Vite + Tailwind CSS, API Express và cơ sở dữ liệu MongoDB. Giao diện sử dụng thiết kế Nhà Trọ An Bình ở cổng 5174; các thao tác chính đọc/ghi qua API và lưu vào MongoDB.
 
 ## Chức năng
 
-- Khách xem danh sách phòng trống, lọc theo giá/diện tích/trạng thái, tìm kiếm và xem chi tiết; có thể gửi thông tin để chủ trọ liên hệ.
-- Người thuê đăng ký tài khoản, xem thông tin phòng và hợp đồng, theo dõi hóa đơn, gửi yêu cầu sửa chữa kèm ảnh.
-- Chủ trọ xem bảng tổng quan doanh thu/công nợ, quản lý phòng, hợp đồng, hóa đơn theo tháng, yêu cầu sửa chữa và lời nhắn hỏi thuê.
+- Khách xem danh sách phòng, lọc theo trạng thái và mức giá, đặt lịch xem phòng; yêu cầu được lưu thành lời nhắn để chủ trọ xử lý.
+- Người thuê xem hợp đồng và hóa đơn của tài khoản, in/lưu biên lai PDF, gửi yêu cầu sửa chữa kèm ảnh.
+- Chủ trọ xem danh sách phòng, cập nhật trạng thái, xác nhận khách hỏi thuê, lập hóa đơn điện nước, ghi nhận thanh toán và cập nhật tiến độ sửa chữa.
 - Phân quyền theo vai trò, xác thực bằng JWT, mật khẩu băm với bcrypt.
 - Tự khởi tạo dữ liệu minh họa bằng lệnh seed. Seed cập nhật theo khóa để có thể chạy lại.
 
-Bản xem trước giao diện tương tác nằm tại `http://127.0.0.1:5175/canvas-preview` và giữ nguyên mã React người dùng cung cấp; trang dùng state cục bộ minh họa, không ghi vào MongoDB. Website full-stack có API thật chạy tại trang chủ `/` và các màn hình theo vai trò sau đăng nhập.
+Ba nút vai trò trên thanh đầu trang dùng phiên khách hoặc đăng nhập tài khoản demo để trình diễn. Không còn Canvas preview hay frontend cũ trong `client/src`.
 
 ## Yêu cầu
 
@@ -48,13 +48,13 @@ cd client
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra trong cửa sổ giao diện, mặc định `http://127.0.0.1:5175`. API chạy tại `http://localhost:5002`; kiểm tra trạng thái qua `/api/health`.
+Mở `http://127.0.0.1:5174`. API chạy tại `http://localhost:5002`; kiểm tra trạng thái qua `http://localhost:5002/api/health`.
 
 Nếu muốn thay đổi kết nối, sao chép `server/.env.example` thành `server/.env`. Tương tự, có thể sao chép `client/.env.example` thành `client/.env`. Không đưa các tệp `.env` thật lên kho mã.
 
 ## Tài khoản minh họa
 
-Các tài khoản đăng nhập được seed có mật khẩu chung `Demo@12345`:
+Các tài khoản đăng nhập được seed có mật khẩu chung `Demo@12345`. Nút **Chủ trọ** và **Người thuê** trên giao diện đăng nhập các tài khoản tương ứng để demo:
 
 | Vai trò | Email |
 | --- | --- |
@@ -62,12 +62,12 @@ Các tài khoản đăng nhập được seed có mật khẩu chung `Demo@12345
 | Người thuê phòng 101 | `nguoithue1@demo.local` |
 | Người thuê phòng 102 | `nguoithue2@demo.local` |
 
-Khách tìm phòng không cần đăng nhập: mở trang chủ, lọc/xem phòng và gửi lời nhắn hỏi thuê. Người thuê đăng ký mới có vai trò `tenant`. Tài khoản chủ trọ mẫu chỉ dùng cho trình diễn cục bộ.
+Khách tìm phòng không cần đăng nhập. Form đăng ký vẫn có trong API (`POST /api/auth/register`); giao diện thay thế hiện tập trung vào ba luồng demo và không hiển thị trang đăng ký riêng. Tài khoản mẫu chỉ dùng để trình diễn.
 
 ## Cấu trúc thư mục
 
 ```text
-client/       React, React Router, giao diện responsive
+client/       React, Tailwind CSS, Lucide React và giao diện responsive 5174
 server/       Express API, middleware, Mongoose models, seed data
 docs/         Báo cáo, mô hình dữ liệu và kịch bản demo
 scripts/      Hỗ trợ cài đặt môi trường Windows
@@ -86,7 +86,7 @@ scripts/      Hỗ trợ cài đặt môi trường Windows
 ## Báo cáo và trình diễn
 
 - Báo cáo PDF và bản DOCX chỉnh sửa được nằm trong `docs/`.
-- Kịch bản quay demo nằm trong `docs/DEMO_SCRIPT.md`; lời dẫn thuyết trình nằm trong `docs/NOI_DUNG_THUYET_TRINH.md`; checklist nộp bài nằm trong `docs/CHECKLIST_NOP_BAI.md`.
+- Kịch bản quay demo 5–10 phút nằm trong `docs/DEMO_SCRIPT.md`; lời dẫn thuyết trình nằm trong `docs/NOI_DUNG_THUYET_TRINH.md`; checklist nộp bài nằm trong `docs/CHECKLIST_NOP_BAI.md`.
 - Tạo ZIP trên Windows bằng script PowerShell `package_project.ps1` trong thư mục `scripts`; tệp ZIP được đặt cạnh thư mục dự án và bỏ qua `.env`, thư viện cài đặt, bản dựng và dữ liệu upload.
 - Mã nguồn được lưu trữ công khai tại [GitHub](https://github.com/vanduc29006-creator/14_RIPT1306-20261-03_LTW_CuoiKy). Các bước chạy trên đây dùng dữ liệu cục bộ; website chưa được cấu hình dịch vụ hosting/miền, và bài nộp chưa được tải lên Drive/S-Link.
 

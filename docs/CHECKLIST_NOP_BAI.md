@@ -1,35 +1,31 @@
 # Checklist trước khi nộp
 
-## Gói mã nguồn
+## Mã nguồn
 
-- [x] React/Vite client, Node.js/Express API và MongoDB/Mongoose.
-- [x] Phân quyền khách, chủ trọ và người thuê; JWT và bcrypt.
-- [x] Quản lý phòng, hợp đồng, hóa đơn, doanh thu/công nợ, yêu cầu sửa chữa và lời nhắn khách.
-- [x] Form nhập chỉ số điện nước theo lô có phản hồi lỗi từng dòng.
-- [x] Upload ảnh sửa chữa; kiểm tra loại tệp, dung lượng và số lượng ở server.
-- [x] Có ít nhất hai pipeline aggregation: doanh thu theo tháng và công nợ kèm `$lookup`.
-- [x] Có seed data và tài khoản demo; hướng dẫn cài đặt/run tại README.
-- [x] Bản Canvas preview được đặt tại `/canvas-preview`; preview dùng state cục bộ, còn các trang nghiệp vụ full-stack gọi API.
-- [x] ZIP loại `.env`, `node_modules`, `dist`, `.git` và tệp tạm.
+- [x] Repo GitHub public có thư mục client, server, README, seed và hướng dẫn chạy.
+- [x] Frontend đã thay bằng giao diện Nhà Trọ An Bình ở cổng 5174; các file Canvas và giao diện cũ đã gỡ khỏi client/src.
+- [x] Giao diện kết nối API cho phòng, khách hỏi thuê, hóa đơn, hợp đồng người thuê và yêu cầu sửa chữa.
+- [x] Có tài khoản demo cho chủ trọ và hai người thuê; seed cập nhật dữ liệu mẫu theo khóa.
+- [x] README ghi yêu cầu môi trường, cách cài đặt/chạy và cách chạy seed.
+- [x] ZIP dự án loại .env, node_modules, dist, .git và dữ liệu upload.
 
-## Tài liệu và trình diễn
+## Báo cáo và trình diễn
 
-- [x] Báo cáo PDF (tối đa 20 trang) và DOCX có thể chỉnh sửa trong `docs/`.
-- [x] Mô hình dữ liệu và kịch bản demo 5–10 phút.
-- [x] Lời dẫn thuyết trình trong `docs/NOI_DUNG_THUYET_TRINH.md`.
-- [x] Tạo repo GitHub public [`14_RIPT1306-20261-03_LTW_CuoiKy`](https://github.com/vanduc29006-creator/14_RIPT1306-20261-03_LTW_CuoiKy); gửi link repo cho thầy.
-- [ ] Quay video demo thật trên máy và thêm MP4 vào thư mục nộp.
-- [ ] Đưa ZIP/PDF/video lên Drive theo hướng dẫn lớp và nộp link qua S-Link.
-- [ ] Kiểm tra tên file, quyền chia sẻ link, hạn nộp và các yêu cầu riêng của giảng viên.
+- [x] Báo cáo PDF không quá 20 trang và có DOCX chỉnh sửa được.
+- [x] Có mô hình dữ liệu, lời dẫn thuyết trình và kịch bản demo 5–10 phút.
+- [ ] Quay video demo thật từ website ở cổng 5174, kiểm tra độ dài và âm thanh.
+- [ ] Tải ZIP, PDF và video lên Google Drive, sau đó nộp link Drive trên S-Link.
+- [ ] Kiểm tra quyền truy cập Drive và thông tin nộp bài của giảng viên.
+- [ ] Website chưa triển khai lên Vercel/Render; đây là mục khuyến khích, không bắt buộc.
 
-## Thông tin nhóm cần xác nhận
+## Thông tin nhóm
 
-Thông tin hiện có: Nhóm 14 có một thành viên là Nguyễn Văn Đức (B25DCCC300). Yêu cầu ban đầu của đề bài ghi nhóm 3–4 người; cần xác nhận với giảng viên rằng làm cá nhân được chấp nhận. Không thêm tên thành viên chưa được cung cấp.
+Nhóm 14 có một thành viên theo thông tin đã cung cấp: Nguyễn Văn Đức, B25DCCC300. Nếu lớp yêu cầu nhóm nhiều thành viên, xác nhận với giảng viên trước khi nộp.
 
 ## Chạy trên máy mới
 
 1. Cài Node.js 20.19+ (hoặc 22.12+) và MongoDB Community.
-2. Chạy `scripts/setup.ps1` bằng PowerShell tại thư mục dự án.
-3. Trong `server`, chạy `npm run seed`, rồi `npm run dev`.
-4. Trong `client`, chạy `npm run dev`.
-5. Mở `http://127.0.0.1:5175`; kiểm tra preview tại `/canvas-preview`.
+2. Chạy scripts/setup.ps1 trong PowerShell tại thư mục dự án.
+3. Trong server, chạy npm run seed và npm run dev.
+4. Trong client, chạy npm run dev.
+5. Mở http://127.0.0.1:5174; kiểm tra API tại http://localhost:5002/api/health.

@@ -9,7 +9,7 @@ if (!process.env.MONGO_URI) throw new Error('Thiếu MONGO_URI trong file .env')
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 24) throw new Error('JWT_SECRET cần tối thiểu 24 ký tự.');
 
 const app = express();
-const allowedOrigins = String(process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((origin) => origin.trim());
+const allowedOrigins = String(process.env.CLIENT_URL || 'http://localhost:5174,http://127.0.0.1:5174').split(',').map((origin) => origin.trim());
 app.use(cors({ origin: allowedOrigins, credentials: false }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: '1d' }));

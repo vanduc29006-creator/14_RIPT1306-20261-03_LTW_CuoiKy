@@ -4,18 +4,18 @@ MongoDB sử dụng các collection do Mongoose tạo.
 
 | Collection | Trường chính | Quan hệ và mục đích |
 | --- | --- | --- |
-| `users` | name, email, phone, passwordHash, role | Chủ trọ và người thuê. Email duy nhất; mật khẩu lưu dưới dạng băm. |
-| `buildings` | name, address, electricPrice, waterPrice, serviceFee, owner | Mỗi tòa nhà thuộc một chủ trọ. |
-| `rooms` | building, code, area, price, status, description, amenities | Phòng thuộc tòa nhà. Mã phòng duy nhất trong một tòa nhà. |
-| `contracts` | room, tenant, startDate, endDate, rentPrice, deposit, status | Liên kết một phòng với một người thuê theo thời hạn hợp đồng, lưu giá thuê lúc ký. |
-| `invoices` | room, contract, month, electric, water, serviceFee, rent, total, status, paidAt | Hóa đơn tháng. Phòng và tháng có ràng buộc duy nhất; tổng tiền tính phía máy chủ. |
-| `repairrequests` | room, tenant, title, description, images, priority, status | Người thuê gửi yêu cầu, chủ trọ cập nhật trạng thái xử lý. |
-| `leads` | name, phone, room, note, status | Lời nhắn từ khách quan tâm phòng trọ. |
+| users | name, email, phone, passwordHash, role | Tài khoản chủ trọ và người thuê; email duy nhất, mật khẩu lưu dạng băm. |
+| buildings | name, address, electricPrice, waterPrice, serviceFee, owner | Tòa nhà thuộc một chủ trọ; lưu đơn giá dịch vụ. |
+| rooms | building, code, area, price, status, description, amenities | Phòng thuộc tòa nhà, có mã duy nhất trong từng tòa nhà. |
+| contracts | room, tenant, startDate, endDate, rentPrice, deposit, status | Liên kết phòng với người thuê theo thời hạn. |
+| invoices | room, contract, tenant, month, oldElectric, newElectric, electricPrice, oldWater, newWater, waterPrice, serviceFee, total, paid, paidAt | Hóa đơn điện nước theo tháng; một hóa đơn cho mỗi phòng và tháng. |
+| repairrequests | room, tenant, description, images, status | Yêu cầu bảo trì gắn với phòng/người thuê; ảnh lưu ở server/uploads. |
+| leads | room, name, phone, email, message, status | Lời nhắn và lịch hẹn từ khách quan tâm phòng. |
 
 ## Luồng chính
 
-1. Tòa nhà chứa nhiều phòng; phòng có thể được gắn với nhiều hợp đồng theo các khoảng thời gian khác nhau.
-2. Hợp đồng lưu giá thuê tại thời điểm ký và liên kết người thuê với phòng.
-3. Hóa đơn gắn với phòng, hợp đồng và tháng. Máy chủ tra giá phòng/tòa nhà để tính tiền thuê, điện, nước, dịch vụ và tổng cộng.
-4. Yêu cầu sửa chữa gắn với phòng và người thuê; ảnh được lưu cục bộ trong `server/uploads`.
-5. Người dùng có vai trò `landlord` hoặc `tenant`; API bảo vệ các thao tác theo vai trò.
+1. Một tòa nhà chứa nhiều phòng. Phòng có thể có các hợp đồng theo thời gian; hợp đồng hiệu lực làm phòng chuyển sang trạng thái đang thuê.
+2. Hóa đơn gắn với phòng, hợp đồng, người thuê và tháng. Server lấy chỉ số kỳ trước, đơn giá của tòa nhà và tính tổng tiền.
+3. Yêu cầu sửa chữa gắn với người thuê và phòng có hợp đồng hiệu lực. Server giới hạn ảnh tải lên.
+4. Khách gửi lời nhắn hỏi phòng; chủ trọ cập nhật trạng thái liên hệ.
+5. API xác thực tài khoản bằng JWT và giới hạn dữ liệu theo vai trò.

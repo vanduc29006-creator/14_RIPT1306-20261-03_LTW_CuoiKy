@@ -7,7 +7,8 @@
 - [x] Có lệnh chạy script seed MongoDB (`cd server; npm run seed`).
 - [x] Báo cáo PDF và bản DOCX chỉnh sửa được; PDF cần giữ tối đa 20 trang.
 - [x] Video demo thật đã quay: khoảng 6 phút 37 giây, nằm trong giới hạn 5–10 phút.
-- [ ] Tải ZIP mã nguồn, báo cáo PDF và video lên Google Drive; kiểm tra quyền xem và lấy link thư mục.
+- [x] Tải ZIP mã nguồn, báo cáo PDF, DOCX, README và video demo lên Google Drive.
+- [ ] Mở quyền xem bằng link; kiểm tra link chia sẻ.
 - [ ] Dán link Drive lên S-Link trước hạn.
 - [ ] Triển khai client/server/Atlas: mục khuyến khích, chưa thực hiện.
 
@@ -20,8 +21,8 @@
 
 ## Trước khi gửi
 
-1. Tải cả ba tệp (ZIP, PDF, MP4) lên một thư mục Drive.
-2. Mở quyền phù hợp để thầy có thể xem/tải; thử mở link bằng cửa sổ ẩn danh.
+1. Kiểm tra đủ ZIP, PDF, DOCX, README và MP4 trong thư mục Drive.
+2. Mở quyền phù hợp để thầy có thể xem/tải; thử mở link chia sẻ.
 3. Đảm bảo PDF không quá 20 trang, MP4 phát được và thời lượng 5–10 phút.
 4. Dán link thư mục Drive vào bài tập trên S-Link.
 

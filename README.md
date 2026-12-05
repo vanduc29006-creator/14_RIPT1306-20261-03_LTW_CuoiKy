@@ -54,7 +54,7 @@ Nếu muốn thay đổi kết nối, sao chép `server/.env.example` thành `se
 
 ## Tài khoản minh họa
 
-Các tài khoản được seed có mật khẩu chung `Demo@12345`:
+Các tài khoản đăng nhập được seed có mật khẩu chung `Demo@12345`:
 
 | Vai trò | Email |
 | --- | --- |
@@ -62,7 +62,7 @@ Các tài khoản được seed có mật khẩu chung `Demo@12345`:
 | Người thuê phòng 101 | `nguoithue1@demo.local` |
 | Người thuê phòng 102 | `nguoithue2@demo.local` |
 
-Tài khoản khách thuê mới đăng ký luôn có vai trò `tenant`. Tài khoản chủ trọ mẫu chỉ dùng cho trình diễn cục bộ.
+Khách tìm phòng không cần đăng nhập: mở trang chủ, lọc/xem phòng và gửi lời nhắn hỏi thuê. Người thuê đăng ký mới có vai trò `tenant`. Tài khoản chủ trọ mẫu chỉ dùng cho trình diễn cục bộ.
 
 ## Cấu trúc thư mục
 

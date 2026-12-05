@@ -125,9 +125,10 @@ PAGES = [
         ("h2", "Môi trường cần có"),
         ("bullets", ["Windows, Node.js 20.19 trở lên (hoặc 22.12 trở lên) và npm.", "MongoDB Community Server chạy tại mongodb://127.0.0.1:27017.", "Mã nguồn trong thư mục `Nhom14_RIPT1306-20261-03_LTW_CuoiKy`." ]),
         ("h2", "Khởi chạy"),
-        ("numbered", ["Chạy `scripts/setup.ps1` trong PowerShell để tạo tệp môi trường mẫu và cài phụ thuộc.", "Tại thư mục server, chạy `npm run seed`, sau đó `npm run dev`.", "Ở cửa sổ PowerShell khác, tại thư mục client, chạy `npm run dev`.", "Mở địa chỉ Vite, mặc định http://127.0.0.1:5173. API health: http://localhost:5000/api/health."]),
+        ("numbered", ["Chạy `scripts/setup.ps1` trong PowerShell để tạo tệp môi trường mẫu và cài phụ thuộc.", "Tại thư mục server, chạy `npm run seed`, sau đó `npm run dev`.", "Ở cửa sổ PowerShell khác, tại thư mục client, chạy `npm run dev`.", "Mở địa chỉ Vite, mặc định http://127.0.0.1:5175. API health: http://localhost:5002/api/health."]),
         ("table", [
             ["Vai trò", "Tài khoản demo", "Mật khẩu"],
+            ["Khách tìm phòng", "Không cần đăng nhập", "Không áp dụng"],
             ["Chủ trọ", "chutro@demo.local", "Demo@12345"],
             ["Người thuê phòng 101", "nguoithue1@demo.local", "Demo@12345"],
             ["Người thuê phòng 102", "nguoithue2@demo.local", "Demo@12345"],

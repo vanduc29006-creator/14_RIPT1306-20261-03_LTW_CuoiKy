@@ -17,7 +17,7 @@
 - [x] Báo cáo PDF (tối đa 20 trang) và DOCX có thể chỉnh sửa trong `docs/`.
 - [x] Mô hình dữ liệu và kịch bản demo 5–10 phút.
 - [x] Lời dẫn thuyết trình trong `docs/NOI_DUNG_THUYET_TRINH.md`.
-- [ ] Tạo repo Git remote tên `Nhom14_RIPT1306-20261-03_LTW_CuoiKy` và gửi link repo cho thầy.
+- [x] Tạo repo GitHub public [`14_RIPT1306-20261-03_LTW_CuoiKy`](https://github.com/vanduc29006-creator/14_RIPT1306-20261-03_LTW_CuoiKy); gửi link repo cho thầy.
 - [ ] Quay video demo thật trên máy và thêm MP4 vào thư mục nộp.
 - [ ] Đưa ZIP/PDF/video lên Drive theo hướng dẫn lớp và nộp link qua S-Link.
 - [ ] Kiểm tra tên file, quyền chia sẻ link, hạn nộp và các yêu cầu riêng của giảng viên.

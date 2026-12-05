@@ -88,7 +88,7 @@ scripts/      Hỗ trợ cài đặt môi trường Windows
 - Báo cáo PDF và bản DOCX chỉnh sửa được nằm trong `docs/`.
 - Kịch bản quay demo nằm trong `docs/DEMO_SCRIPT.md`; lời dẫn thuyết trình nằm trong `docs/NOI_DUNG_THUYET_TRINH.md`; checklist nộp bài nằm trong `docs/CHECKLIST_NOP_BAI.md`.
 - Tạo ZIP trên Windows bằng script PowerShell `package_project.ps1` trong thư mục `scripts`; tệp ZIP được đặt cạnh thư mục dự án và bỏ qua `.env`, thư viện cài đặt, bản dựng và dữ liệu upload.
-- Các bước chạy trên đây dùng dữ liệu cục bộ. Chưa cấu hình dịch vụ hosting, miền, GitHub/Drive hoặc thông tin nộp bài của trường.
+- Mã nguồn được lưu trữ công khai tại [GitHub](https://github.com/vanduc29006-creator/14_RIPT1306-20261-03_LTW_CuoiKy). Các bước chạy trên đây dùng dữ liệu cục bộ; website chưa được cấu hình dịch vụ hosting/miền, và bài nộp chưa được tải lên Drive/S-Link.
 
 ## Ghi chú bảo mật và giới hạn
 

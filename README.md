@@ -9,9 +9,11 @@
 
 ## Chức năng
 
-- Khách xem danh sách phòng, lọc theo trạng thái và mức giá, đặt lịch xem phòng; yêu cầu được lưu thành lời nhắn để chủ trọ xử lý.
-- Người thuê xem hợp đồng và hóa đơn của tài khoản, in/lưu biên lai PDF, gửi yêu cầu sửa chữa kèm ảnh.
-- Chủ trọ xem danh sách phòng, cập nhật trạng thái, xác nhận khách hỏi thuê, lập hóa đơn điện nước, ghi nhận thanh toán và cập nhật tiến độ sửa chữa.
+- Khách chỉ xem phòng còn trống; tìm theo mã, dãy hoặc mô tả, lọc theo khoảng giá và diện tích, rồi để lại thông tin liên hệ.
+- Người thuê xem các hợp đồng đang có hiệu lực, chuyển giữa nhiều phòng, xem đủ khoản trong hóa đơn, in/lưu biên lai PDF và gửi yêu cầu sửa chữa kèm ảnh.
+- Chủ trọ quản lý nhiều dãy trọ, thêm/sửa phòng, tạo/kết thúc hợp đồng; hệ thống tự đồng bộ trạng thái phòng theo hợp đồng.
+- Chủ trọ nhập chỉ số điện nước cho tất cả phòng đang thuê trên một bảng, nhận lỗi theo từng dòng, phát hành hóa đơn và ghi nhận thanh toán.
+- Dashboard dùng MongoDB Aggregation để tổng hợp doanh thu theo tháng và liệt kê từng hóa đơn còn nợ.
 - Phân quyền theo vai trò, xác thực bằng JWT, mật khẩu băm với bcrypt.
 - Tự khởi tạo dữ liệu minh họa bằng lệnh seed. Seed cập nhật theo khóa để có thể chạy lại.
 
@@ -78,7 +80,7 @@ scripts/      Hỗ trợ cài đặt môi trường Windows
 | Nhóm | Đường dẫn |
 | --- | --- |
 | Đăng ký, đăng nhập, tài khoản hiện tại | `/api/auth/register`, `/api/auth/login`, `/api/auth/me` |
-| Tòa nhà và phòng | `/api/buildings`, `/api/rooms`, `/api/rooms/:id` |
+| Tòa nhà và phòng | `/api/buildings`, `/api/buildings/:id`, `/api/rooms`, `/api/rooms/:id` |
 | Hợp đồng | `/api/contracts`, `/api/contracts/:id/terminate` |
 | Hóa đơn, doanh thu, công nợ | `/api/invoices`, `/api/invoices/bulk`, `/api/invoices/:id/paid`, `/api/stats/revenue`, `/api/stats/debts` |
 | Sửa chữa và khách hỏi thuê | `/api/repairs`, `/api/leads` |

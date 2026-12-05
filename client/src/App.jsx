@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
   Home, Building2, UserCheck, Sun, Moon, Search, Filter,
-  Calendar, CheckCircle2, Clock, Zap, Droplets, FileText,
-  Wrench, AlertTriangle, Plus, Printer, Camera, TrendingUp,
-  Phone, MapPin, ShieldCheck, X
+  FileText, Wrench, Printer, Camera, MapPin, ShieldCheck, X
 } from 'lucide-react';
 import { apiFetch, SERVER_URL } from './api/client';
 import { useAuth } from './context/AuthContext';
+import LandlordWorkspace from './components/landlord/LandlordWorkspace';
 
 const ROOM_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=85',
@@ -22,11 +21,14 @@ const roomFromApi = (room, tenant = '') => {
     id: code, apiId: room._id, floor: Math.floor(digits / 100), area: room.area,
     price: room.price, status: room.status === 'vacant' ? 'available' : room.status,
     amenities: room.amenities || [], img: ROOM_IMAGES[(digits || 0) % ROOM_IMAGES.length],
-    tenant, description: room.description || ''
+    tenant, description: room.description || '', buildingId: room.building?._id || room.building,
+    buildingName: room.building?.name || '', buildingAddress: room.building?.address || '',
+    electricPrice: room.building?.electricPrice || 0, waterPrice: room.building?.waterPrice || 0,
+    serviceFee: room.building?.serviceFee || 0
   };
 };
 const invoiceFromApi = (invoice) => ({
-  id: `HD-${invoice.month.replace('-', '')}-${invoice.room?.code || 'PHONG'}`, apiId: invoice._id,
+  id: `HD-${invoice.month.replace('-', '')}-${invoice.room?.code || 'PHONG'}`, apiId: invoice._id, roomApiId: invoice.room?._id,
   roomId: invoice.room?.code || '—', month: `${invoice.month.slice(5)}/${invoice.month.slice(0, 4)}`,
   monthKey: invoice.month, roomPrice: invoice.roomPrice, oldElec: invoice.oldElectric,
   newElec: invoice.newElectric, oldWater: invoice.oldWater, newWater: invoice.newWater,
@@ -44,32 +46,35 @@ const leadFromApi = (lead) => {
 const repairFromApi = (repair) => {
   const lines = (repair.description || '').split('\n');
   return {
-    id: repair._id, roomId: repair.room?.code || '—', title: lines[0] || 'Yêu cầu sửa chữa',
+    id: repair._id, roomId: repair.room?.code || '—', roomApiId: repair.room?._id, title: lines[0] || 'Yêu cầu sửa chữa',
     desc: lines.slice(1).join(' ').trim() || repair.description, date: new Date(repair.createdAt).toLocaleDateString('vi-VN'),
     status: repair.status === 'new' ? 'pending' : repair.status, hasImage: Boolean(repair.images?.length), images: repair.images || []
   };
 };
-const currentMonth = new Date().toISOString().slice(0, 7);
-
 export default function App() {
   const { user, login, logout } = useAuth();
   const [role, setRole] = useState('guest');
   const [darkMode, setDarkMode] = useState(false);
   const [rooms, setRooms] = useState([]);
+  const [buildings, setBuildings] = useState([]);
+  const [contracts, setContracts] = useState([]);
+  const [tenants, setTenants] = useState([]);
+  const [revenue, setRevenue] = useState(null);
+  const [debts, setDebts] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [tenantContract, setTenantContract] = useState(null);
+  const [tenantContracts, setTenantContracts] = useState([]);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState('');
 
-  const [statusFilter, setStatusFilter] = useState('all');
   const [maxPrice, setMaxPrice] = useState(5000000);
+  const [minPrice, setMinPrice] = useState(0);
+  const [minArea, setMinArea] = useState(0);
+  const [roomSearch, setRoomSearch] = useState('');
   const [bookingRoom, setBookingRoom] = useState(null);
   const [bookingForm, setBookingForm] = useState({ name: '', phone: '', date: '', time: '09:00' });
-
-  const [landlordTab, setLandlordTab] = useState('rooms');
-  const [meterForm, setMeterForm] = useState({ roomId: '', month: currentMonth, oldElec: 0, newElec: 100, oldWater: 0, newWater: 10 });
 
   const [ticketForm, setTicketForm] = useState({ title: '', desc: '', file: null });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
@@ -83,26 +88,34 @@ export default function App() {
       if (selectedRole === 'guest') return;
 
       if (selectedRole === 'landlord') {
-        const [contracts, leads, rawInvoices, rawRepairs] = await Promise.all([
-          apiFetch('/contracts'), apiFetch('/leads'), apiFetch('/invoices'), apiFetch('/repairs')
+        const year = new Date().getFullYear();
+        const [rawBuildings, rawContracts, rawTenants, leads, rawInvoices, rawRepairs, rawRevenue, rawDebts] = await Promise.all([
+          apiFetch('/buildings'), apiFetch('/contracts'), apiFetch('/users/tenants'), apiFetch('/leads'),
+          apiFetch('/invoices'), apiFetch('/repairs'), apiFetch(`/stats/revenue?year=${year}`), apiFetch('/stats/debts')
         ]);
-        const tenants = Object.fromEntries(contracts.filter((item) => item.status === 'active').map((item) => [item.room?._id, item.tenant?.name || '']));
-        setRooms(rawRooms.map((room) => roomFromApi(room, tenants[room._id] || '')));
+        const tenantNames = Object.fromEntries(rawContracts.filter((item) => item.status === 'active').map((item) => [item.room?._id, item.tenant?.name || '']));
+        setBuildings(rawBuildings);
+        setContracts(rawContracts);
+        setTenants(rawTenants);
+        setRevenue(rawRevenue);
+        setDebts(rawDebts);
+        setRooms(rawRooms.map((room) => roomFromApi(room, tenantNames[room._id] || '')));
         setAppointments(leads.map(leadFromApi));
         setInvoices(rawInvoices.map(invoiceFromApi));
         setTickets(rawRepairs.map(repairFromApi));
-        const occupied = rawRooms.find((room) => room.status === 'occupied' && rawInvoices.some((item) => item.room?._id === room._id)) || rawRooms.find((room) => room.status === 'occupied');
-        if (occupied) {
-          const prior = rawInvoices.filter((item) => item.room?._id === occupied._id).sort((a, b) => b.month.localeCompare(a.month))[0];
-          setMeterForm((current) => ({ ...current, roomId: occupied._id, oldElec: prior?.newElectric || 0, newElec: (prior?.newElectric || 0) + 100, oldWater: prior?.newWater || 0, newWater: (prior?.newWater || 0) + 10 }));
-        }
       } else {
         const [contracts, rawInvoices, rawRepairs] = await Promise.all([
           apiFetch('/contracts'), apiFetch('/invoices'), apiFetch('/repairs')
         ]);
-        const active = contracts.find((item) => item.status === 'active' && rawInvoices.some((invoice) => invoice.room?._id === item.room?._id)) || contracts.find((item) => item.status === 'active') || null;
-        const contractRoom = active && rawRooms.find((room) => room._id === active.room?._id);
-        setTenantContract(active ? { ...active, room: { ...active.room, building: contractRoom?.building || active.room?.building } } : null);
+        const activeContracts = contracts.filter((item) => item.status === 'active').map((item) => {
+          const contractRoom = rawRooms.find((room) => room._id === item.room?._id);
+          return { ...item, room: { ...item.room, building: contractRoom?.building || item.room?.building } };
+        });
+        const active = activeContracts.find((item) => item.room?._id === tenantContract?.room?._id)
+          || activeContracts.find((item) => rawInvoices.some((invoice) => invoice.room?._id === item.room?._id))
+          || activeContracts[0] || null;
+        setTenantContracts(activeContracts);
+        setTenantContract(active);
         setInvoices(rawInvoices.map(invoiceFromApi));
         setTickets(rawRepairs.map(repairFromApi));
       }
@@ -157,18 +170,6 @@ export default function App() {
     } catch (error) { setLoadError(error.message); }
   };
 
-  const handleCreateInvoice = async (e) => {
-    e.preventDefault();
-    try {
-      const result = await apiFetch('/invoices/bulk', { method: 'POST', body: JSON.stringify({
-        month: meterForm.month,
-        rows: [{ roomId: meterForm.roomId, oldElectric: Number(meterForm.oldElec), newElectric: Number(meterForm.newElec), oldWater: Number(meterForm.oldWater), newWater: Number(meterForm.newWater) }]
-      }) });
-      await loadData('landlord');
-      alert(result.message || 'Đã phát hành hóa đơn.');
-    } catch (error) { setLoadError(error.message); }
-  };
-
   const handleCreateTicket = async (e) => {
     e.preventDefault();
     if (!tenantContract?.room?._id) { setLoadError('Tài khoản này chưa có hợp đồng thuê phòng hiệu lực.'); return; }
@@ -181,13 +182,6 @@ export default function App() {
       setTicketForm({ title: '', desc: '', file: null });
       await loadData('tenant');
       alert('Đã gửi yêu cầu sửa chữa tới Chủ trọ!');
-    } catch (error) { setLoadError(error.message); }
-  };
-
-  const handleRoomStatus = async (room, status) => {
-    try {
-      await apiFetch(`/rooms/${room.apiId}`, { method: 'PUT', body: JSON.stringify({ status: status === 'available' ? 'vacant' : status }) });
-      await loadData('landlord');
     } catch (error) { setLoadError(error.message); }
   };
 
@@ -213,13 +207,14 @@ export default function App() {
     } catch (error) { setLoadError(error.message); }
   };
 
-  const filteredRooms = rooms.filter(r =>
-    (statusFilter === 'all' || r.status === statusFilter) && r.price <= maxPrice
-  );
+  const filteredRooms = rooms.filter((room) => room.status === 'available'
+    && room.price >= minPrice && room.price <= maxPrice && room.area >= Number(minArea || 0)
+    && `${room.id} ${room.description} ${room.buildingName}`.toLowerCase().includes(roomSearch.trim().toLowerCase()));
   const tenantRoomCode = tenantContract?.room?.code || '';
   const tenantBuilding = tenantContract?.room?.building || {};
-  const tenantRoomInvoices = invoices.filter((invoice) => invoice.roomId === tenantRoomCode);
-  const tenantRoomTickets = tickets.filter((ticket) => ticket.roomId === tenantRoomCode);
+  const tenantRoomId = tenantContract?.room?._id;
+  const tenantRoomInvoices = invoices.filter((invoice) => invoice.roomApiId === tenantRoomId);
+  const tenantRoomTickets = tickets.filter((ticket) => ticket.roomApiId === tenantRoomId);
   const dateText = (value) => value ? new Date(value).toLocaleDateString('vi-VN') : '—';
 
   return (
@@ -269,39 +264,23 @@ export default function App() {
         {role === 'guest' && (
           <div className="space-y-6">
             <div className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-6 md:p-8 shadow-lg">
-              <h1 className="text-2xl md:text-3xl font-bold mb-2">Không gian sống hiện đại, an ninh 24/7</h1>
+              <h1 className="text-2xl md:text-3xl font-bold mb-2">Tìm phòng trọ phù hợp với bạn</h1>
               <p className="text-emerald-100 flex items-center gap-2 text-sm md:text-base">
-                <MapPin className="w-4 h-4" /> Số 18 Ngõ 102 Trần Phú, Hà Đông, Hà Nội • Gần PTIT & ĐH Kiến Trúc
+                <MapPin className="w-4 h-4" /> Phòng trống tại các dãy trọ An Bình · Thông tin giá và diện tích được cập nhật từ hệ thống
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-emerald-600" />
-                <span className="font-medium text-sm">Trạng thái:</span>
-                {['all', 'available', 'occupied'].map(st => (
-                  <button
-                    key={st}
-                    onClick={() => setStatusFilter(st)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${statusFilter === st ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    {st === 'all' ? 'Tất cả' : st === 'available' ? 'Còn trống' : 'Đã thuê'}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <span>Giá tối đa: <strong>{(maxPrice / 1000000).toFixed(1)} tr/tháng</strong></span>
-                <input
-                  type="range" min="2500000" max="5000000" step="100000"
-                  value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="accent-emerald-600"
-                />
-              </div>
+            <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
+              <label className="relative md:col-span-2"><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)} placeholder="Tìm theo mã phòng, dãy trọ hoặc mô tả" className="w-full rounded-lg border border-slate-300 bg-transparent py-2 pl-9 pr-3 text-sm dark:border-slate-700" /></label>
+              <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">Giá từ<input type="number" min="0" value={minPrice || ''} onChange={(event) => setMinPrice(Number(event.target.value || 0))} className="w-28 rounded-lg border border-slate-300 bg-transparent px-2 py-2 text-sm dark:border-slate-700" /><span>đ/tháng</span></label>
+              <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">Diện tích từ<input type="number" min="0" step="0.1" value={minArea || ''} onChange={(event) => setMinArea(Number(event.target.value || 0))} className="w-20 rounded-lg border border-slate-300 bg-transparent px-2 py-2 text-sm dark:border-slate-700" /><span>m²</span></label>
+              <label className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300 md:col-span-2"><Filter className="h-4 w-4 text-emerald-600" />Giá tối đa <strong>{maxPrice.toLocaleString('vi-VN')} đ/tháng</strong><input type="range" min="2500000" max="15000000" step="100000" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="min-w-40 flex-1 accent-emerald-600" /></label>
+              <p className="self-center text-xs text-slate-500 md:col-span-2">Đang hiển thị {filteredRooms.length} phòng còn trống phù hợp.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredRooms.map(room => (
-                <div key={room.id} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+                <div key={room.apiId} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
                   <div className="relative h-48">
                     <img src={room.img} alt={room.id} className="w-full h-full object-cover" />
                     <span className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold ${
@@ -317,6 +296,7 @@ export default function App() {
                         <h3 className="text-lg font-bold">Phòng {room.id} (Tầng {room.floor})</h3>
                         <span className="text-sm text-slate-500">{room.area} m²</span>
                       </div>
+                      <p className="text-xs text-slate-500">{room.buildingName}{room.buildingAddress ? ` · ${room.buildingAddress}` : ''}</p>
                       <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                         {room.price.toLocaleString('vi-VN')} đ<span className="text-xs font-normal text-slate-500">/tháng</span>
                       </p>
@@ -341,193 +321,21 @@ export default function App() {
         )}
 
         {role === 'landlord' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <p className="text-xs text-slate-500">Tổng số phòng</p>
-                <p className="text-2xl font-bold mt-1">{rooms.length} phòng</p>
-              </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <p className="text-xs text-slate-500">Tỷ lệ lấp đầy</p>
-                <p className="text-2xl font-bold mt-1 text-emerald-600">{rooms.length ? Math.round((rooms.filter(r => r.status === 'occupied').length / rooms.length) * 100) : 0}%</p>
-              </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <p className="text-xs text-slate-500">Lịch hẹn chờ duyệt</p>
-                <p className="text-2xl font-bold mt-1 text-amber-500">{appointments.filter(a => a.status === 'pending').length}</p>
-              </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <p className="text-xs text-slate-500">Giá thuê phòng đang có khách</p>
-                <p className="text-2xl font-bold mt-1 text-blue-600">{rooms.filter(r => r.status === 'occupied').reduce((sum, room) => sum + room.price, 0).toLocaleString('vi-VN')} đ</p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-              {[
-                { id: 'rooms', label: 'Danh sách phòng' },
-                { id: 'appointments', label: `Lịch hẹn khách (${appointments.length})` },
-                { id: 'billing', label: 'Chốt điện nước & Hóa đơn' },
-                { id: 'tickets', label: `Yêu cầu sửa chữa (${tickets.length})` }
-              ].map(t => (
-                <button
-                  key={t.id}
-                  onClick={() => setLandlordTab(t.id)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium ${landlordTab === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {landlordTab === 'rooms' && (
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500">
-                    <tr>
-                      <th className="p-3">Phòng</th>
-                      <th className="p-3">Diện tích</th>
-                      <th className="p-3">Giá thuê</th>
-                      <th className="p-3">Khách thuê</th>
-                      <th className="p-3">Trạng thái</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {rooms.map(r => (
-                      <tr key={r.id}>
-                        <td className="p-3 font-bold">{r.id}</td>
-                        <td className="p-3">{r.area} m²</td>
-                        <td className="p-3">{r.price.toLocaleString('vi-VN')} đ</td>
-                        <td className="p-3">{r.tenant || '—'}</td>
-                        <td className="p-3">
-                          <select
-                            value={r.status}
-                            onChange={(e) => handleRoomStatus(r, e.target.value)}
-                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-transparent text-xs"
-                          >
-                            <option value="available">Còn trống</option>
-                            <option value="occupied">Đã thuê</option>
-                            <option value="maintenance">Bảo trì</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {landlordTab === 'appointments' && (
-              <div className="space-y-3">
-                {appointments.map(app => (
-                  <div key={app.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mr-2">Phòng {app.roomId}</span>
-                      <span className="font-bold">{app.name}</span> — <span className="text-sm text-slate-500">{app.phone}</span>
-                      <p className="text-xs text-slate-500 mt-1">Thời gian hẹn: {app.time} ngày {app.date}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {app.status === 'pending' ? (
-                        <button
-                          onClick={() => handleLeadStatus(app)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium"
-                        >
-                          Xác nhận lịch hẹn
-                        </button>
-                      ) : (
-                        <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Đã duyệt</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {landlordTab === 'billing' && (
-              <div className="grid md:grid-cols-2 gap-6">
-                <form onSubmit={handleCreateInvoice} className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <h3 className="font-bold text-base flex items-center gap-2"><Zap className="w-4 h-4 text-amber-500" /> Nhập chỉ số & Xuất hóa đơn</h3>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <label className="block text-xs mb-1">Chọn phòng</label>
-                      <select value={meterForm.roomId} onChange={e => {
-                        const room = rooms.find(item => item.apiId === e.target.value);
-                        const previous = invoices.filter(invoice => invoice.roomId === room?.id).sort((a, b) => b.monthKey.localeCompare(a.monthKey))[0];
-                        const oldElec = previous?.newElec || 0;
-                        const oldWater = previous?.newWater || 0;
-                        setMeterForm({ ...meterForm, roomId: e.target.value, oldElec, oldWater, newElec: oldElec + 100, newWater: oldWater + 10 });
-                      }} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700">
-                        {rooms.filter(r => r.status === 'occupied').map(r => <option key={r.id} value={r.apiId}>{r.id} - {r.tenant || 'Đã thuê'}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs mb-1">Kỳ hóa đơn</label>
-                      <input type="month" required value={meterForm.month} onChange={e => setMeterForm({ ...meterForm, month: e.target.value })} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700" />
-                    </div>
-                    <div>
-                      <label className="block text-xs mb-1">Điện cũ (kWh)</label>
-                      <input type="number" value={meterForm.oldElec} onChange={e => setMeterForm({ ...meterForm, oldElec: e.target.value })} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700" />
-                    </div>
-                    <div>
-                      <label className="block text-xs mb-1">Điện mới (kWh)</label>
-                      <input type="number" value={meterForm.newElec} onChange={e => setMeterForm({ ...meterForm, newElec: e.target.value })} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700" />
-                    </div>
-                    <div>
-                      <label className="block text-xs mb-1">Nước cũ (m³)</label>
-                      <input type="number" value={meterForm.oldWater} onChange={e => setMeterForm({ ...meterForm, oldWater: e.target.value })} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700" />
-                    </div>
-                    <div>
-                      <label className="block text-xs mb-1">Nước mới (m³)</label>
-                      <input type="number" value={meterForm.newWater} onChange={e => setMeterForm({ ...meterForm, newWater: e.target.value })} className="w-full p-2 rounded border dark:bg-slate-800 dark:border-slate-700" />
-                    </div>
-                  </div>
-                  <button type="submit" className="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-semibold text-sm">
-                    Phát hành hóa đơn tự động
-                  </button>
-                </form>
-
-                <div className="space-y-3">
-                  <h3 className="font-bold text-base">Danh sách hóa đơn đã xuất</h3>
-                  {invoices.map(inv => (
-                    <div key={inv.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                      <div>
-                        <p className="font-bold text-sm">{inv.id} • Phòng {inv.roomId} (T{inv.month})</p>
-                        <p className="text-emerald-600 font-bold">{calcTotal(inv).toLocaleString('vi-VN')} đ</p>
-                      </div>
-                      <button
-                        onClick={() => handleInvoicePaid(inv)}
-                        disabled={inv.status === 'paid'}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold disabled:cursor-default ${inv.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}
-                      >
-                        {inv.status === 'paid' ? 'Đã thanh toán' : 'Chưa thu tiền'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {landlordTab === 'tickets' && (
-              <div className="space-y-3">
-                {tickets.map(tk => (
-                  <div key={tk.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                    <div>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 mr-2">{tk.roomId}</span>
-                      <span className="font-bold text-sm">{tk.title}</span>
-                      <p className="text-xs text-slate-500 mt-1">{tk.desc} • Gửi ngày {tk.date}</p>
-                    </div>
-                    <select
-                      value={tk.status}
-                      onChange={e => handleRepairStatus(tk, e.target.value)}
-                      className="text-xs p-1.5 rounded border dark:bg-slate-800 dark:border-slate-700"
-                    >
-                      <option value="pending">Chờ tiếp nhận</option>
-                      <option value="in_progress">Đang sửa</option>
-                      <option value="done">Đã hoàn thành</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <LandlordWorkspace
+            rooms={rooms}
+            buildings={buildings}
+            contracts={contracts}
+            tenants={tenants}
+            appointments={appointments}
+            invoices={invoices}
+            tickets={tickets}
+            revenue={revenue}
+            debts={debts}
+            onRefresh={() => loadData('landlord')}
+            onPaid={handleInvoicePaid}
+            onLeadStatus={handleLeadStatus}
+            onRepairStatus={handleRepairStatus}
+          />
         )}
 
         {role === 'tenant' && (
@@ -537,6 +345,7 @@ export default function App() {
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Hợp đồng đang hiệu lực</span>
                 <h2 className="text-xl font-bold mt-2">{tenantRoomCode ? `Phòng ${tenantRoomCode} — Khách thuê: ${tenantContract?.tenant?.name || user?.name || 'Bạn'}` : 'Chưa có hợp đồng thuê phòng'}</h2>
                 <p className="text-sm text-slate-500">Thời hạn: {dateText(tenantContract?.startDate)} – {dateText(tenantContract?.endDate)} • Tiền cọc: {Number(tenantContract?.deposit || 0).toLocaleString('vi-VN')} đ</p>
+                {tenantContracts.length > 1 && <label className="mt-3 block text-xs text-slate-500">Chọn phòng đang thuê<select className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" value={tenantContract?.room?._id || ''} onChange={(event) => setTenantContract(tenantContracts.find((contract) => contract.room?._id === event.target.value) || null)}>{tenantContracts.map((contract) => <option key={contract._id} value={contract.room?._id}>{contract.room?.code} · {contract.room?.building?.name}</option>)}</select></label>}
               </div>
               <div className="text-right">
                 <p className="text-xs text-slate-500">Đơn giá dịch vụ</p>
@@ -548,7 +357,7 @@ export default function App() {
               <div className="space-y-3">
                 <h3 className="font-bold text-base flex items-center gap-2"><FileText className="w-4 h-4 text-emerald-600" /> Hóa đơn tiền trọ của bạn</h3>
                 {tenantRoomInvoices.map(inv => (
-                  <div key={inv.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div key={inv.apiId} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="font-bold">Tháng {inv.month} ({inv.id})</span>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${inv.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
@@ -559,6 +368,7 @@ export default function App() {
                       <p>Tiền phòng: {inv.roomPrice.toLocaleString('vi-VN')} đ</p>
                       <p>Điện ({inv.newElec - inv.oldElec} kWh): {((inv.newElec - inv.oldElec) * (inv.electricPrice || tenantBuilding.electricPrice || 0)).toLocaleString('vi-VN')} đ</p>
                       <p>Nước ({inv.newWater - inv.oldWater} m³): {((inv.newWater - inv.oldWater) * (inv.waterPrice || tenantBuilding.waterPrice || 0)).toLocaleString('vi-VN')} đ</p>
+                      <p>Phí dịch vụ: {Number(inv.serviceFee || 0).toLocaleString('vi-VN')} đ</p>
                     </div>
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
                       <span className="font-bold text-emerald-600">{calcTotal(inv).toLocaleString('vi-VN')} đ</span>

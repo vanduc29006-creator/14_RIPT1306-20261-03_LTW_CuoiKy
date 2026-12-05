@@ -4,7 +4,10 @@
 
 - [x] Repo GitHub public có thư mục client, server, README, seed và hướng dẫn chạy.
 - [x] Frontend đã thay bằng giao diện Nhà Trọ An Bình ở cổng 5174; các file Canvas và giao diện cũ đã gỡ khỏi client/src.
-- [x] Giao diện kết nối API cho phòng, khách hỏi thuê, hóa đơn, hợp đồng người thuê và yêu cầu sửa chữa.
+- [x] Khách chỉ xem phòng trống; có tìm theo mã/dãy/mô tả và lọc giá, diện tích.
+- [x] Chủ trọ quản lý nhiều dãy và phòng, lập/kết thúc hợp đồng, chốt điện nước hàng loạt, xem doanh thu/công nợ.
+- [x] API đồng bộ trạng thái phòng với hợp đồng; chặn hợp đồng hiệu lực trùng phòng và chặn khách đăng ký phòng không trống.
+- [x] Người thuê xem nhiều hợp đồng của mình, hóa đơn đủ khoản và yêu cầu sửa chữa; API giới hạn dữ liệu theo tài khoản.
 - [x] Có tài khoản demo cho chủ trọ và hai người thuê; seed cập nhật dữ liệu mẫu theo khóa.
 - [x] README ghi yêu cầu môi trường, cách cài đặt/chạy và cách chạy seed.
 - [x] ZIP dự án loại .env, node_modules, dist, .git và dữ liệu upload.

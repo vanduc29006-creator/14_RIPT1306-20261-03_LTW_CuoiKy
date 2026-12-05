@@ -37,7 +37,7 @@ const contractSchema = new mongoose.Schema({
   deposit: { type: Number, required: true, min: 0 },
   status: { type: String, enum: ['active', 'terminated'], default: 'active', index: true }
 }, { timestamps: true });
-contractSchema.index({ room: 1, status: 1 });
+contractSchema.index({ room: 1 }, { unique: true, partialFilterExpression: { status: 'active' } });
 
 const invoiceSchema = new mongoose.Schema({
   room: { type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true },

@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const {
   User, Building, Room, Contract, Invoice, RepairRequest, Lead
 } = require('../models');
-const { protect, allowRoles } = require('../middleware/auth');
+const { protect, optionalAuth, allowRoles } = require('../middleware/auth');
 const { uploadRepairImages } = require('../middleware/upload');
 
 const router = express.Router();
@@ -50,26 +50,61 @@ router.get('/users/tenants', ...landlordOnly, async (_req, res, next) => {
   catch (error) { return next(error); }
 });
 
-router.get('/buildings', async (_req, res, next) => {
-  try { return res.json(await Building.find().populate('owner', 'name').sort({ name: 1 })); }
+router.get('/buildings', ...landlordOnly, async (req, res, next) => {
+  try { return res.json(await Building.find({ owner: req.user._id }).sort({ name: 1 })); }
   catch (error) { return next(error); }
 });
 
 router.post('/buildings', ...landlordOnly, async (req, res, next) => {
   try {
-    const building = await Building.create({ ...req.body, owner: req.user._id });
+    const building = await Building.create({
+      name: req.body.name, address: req.body.address,
+      electricPrice: req.body.electricPrice, waterPrice: req.body.waterPrice,
+      serviceFee: req.body.serviceFee, owner: req.user._id
+    });
     return res.status(201).json(building);
   } catch (error) { return next(error); }
 });
 
-router.get('/rooms', async (req, res, next) => {
+router.put('/buildings/:id', ...landlordOnly, async (req, res, next) => {
+  try {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Mã dãy trọ không hợp lệ.' });
+    const building = await Building.findOne({ _id: req.params.id, owner: req.user._id });
+    if (!building) return res.status(404).json({ message: 'Không tìm thấy dãy trọ của bạn.' });
+    for (const field of ['name', 'address', 'electricPrice', 'waterPrice', 'serviceFee']) {
+      if (req.body[field] !== undefined) building[field] = req.body[field];
+    }
+    await building.save();
+    return res.json(building);
+  } catch (error) { return next(error); }
+});
+
+router.delete('/buildings/:id', ...landlordOnly, async (req, res, next) => {
+  try {
+    if (!validId(req.params.id)) return res.status(400).json({ message: 'Mã dãy trọ không hợp lệ.' });
+    const building = await Building.findOne({ _id: req.params.id, owner: req.user._id });
+    if (!building) return res.status(404).json({ message: 'Không tìm thấy dãy trọ của bạn.' });
+    if (await Room.exists({ building: building._id })) return res.status(409).json({ message: 'Hãy chuyển hoặc xóa hết phòng trước khi xóa dãy trọ.' });
+    await building.deleteOne();
+    return res.json({ message: 'Đã xóa dãy trọ.' });
+  } catch (error) { return next(error); }
+});
+
+router.get('/rooms', optionalAuth, async (req, res, next) => {
   try {
     const { status, building, minPrice, maxPrice, minArea, search } = req.query;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 8));
     const filter = {};
-    if (status && ['vacant', 'occupied', 'maintenance'].includes(status)) filter.status = status;
-    if (building && validId(building)) filter.building = building;
+    if (!req.user) {
+      filter.status = 'vacant';
+    } else if (req.user.role === 'landlord') {
+      const ownedBuildings = await Building.find({ owner: req.user._id }).distinct('_id');
+      filter.building = { $in: building && validId(building) ? ownedBuildings.filter((id) => String(id) === String(building)) : ownedBuildings };
+      if (status && ['vacant', 'occupied', 'maintenance'].includes(status)) filter.status = status;
+    } else {
+      filter._id = { $in: await Contract.distinct('room', { tenant: req.user._id, status: 'active' }) };
+    }
     if (minPrice || maxPrice) {
       filter.price = {};
       if (Number.isFinite(Number(minPrice))) filter.price.$gte = Number(minPrice);
@@ -88,20 +123,27 @@ router.get('/rooms', async (req, res, next) => {
   } catch (error) { return next(error); }
 });
 
-router.get('/rooms/:id', async (req, res, next) => {
+router.get('/rooms/:id', optionalAuth, async (req, res, next) => {
   try {
     if (!validId(req.params.id)) return res.status(400).json({ message: 'Mã phòng không hợp lệ.' });
     const room = await Room.findById(req.params.id).populate('building', 'name address electricPrice waterPrice serviceFee');
     if (!room) return res.status(404).json({ message: 'Không tìm thấy phòng.' });
+    if (!req.user && room.status !== 'vacant') return res.status(404).json({ message: 'Phòng hiện không được công khai.' });
+    if (req.user?.role === 'landlord' && !(await Building.exists({ _id: room.building._id, owner: req.user._id }))) return res.status(404).json({ message: 'Không tìm thấy phòng của bạn.' });
+    if (req.user?.role === 'tenant' && !(await Contract.exists({ room: room._id, tenant: req.user._id, status: 'active' }))) return res.status(403).json({ message: 'Bạn không có quyền xem phòng này.' });
     return res.json(room);
   } catch (error) { return next(error); }
 });
 
 router.post('/rooms', ...landlordOnly, async (req, res, next) => {
   try {
+    if (req.body.status && !['vacant', 'maintenance'].includes(req.body.status)) return res.status(400).json({ message: 'Phòng mới chỉ có thể để trống hoặc đang sửa.' });
     const building = await Building.findOne({ _id: req.body.building, owner: req.user._id });
     if (!building) return res.status(404).json({ message: 'Không tìm thấy dãy trọ của bạn.' });
-    const room = await Room.create({ ...req.body, building: building._id });
+    const room = await Room.create({
+      building: building._id, code: req.body.code, price: req.body.price, area: req.body.area,
+      description: req.body.description || '', amenities: req.body.amenities || [], status: req.body.status || 'vacant'
+    });
     return res.status(201).json(room);
   } catch (error) { return next(error); }
 });
@@ -110,8 +152,20 @@ router.put('/rooms/:id', ...landlordOnly, async (req, res, next) => {
   try {
     const room = await ownedRoom(req.params.id, req.user._id);
     if (!room) return res.status(404).json({ message: 'Không tìm thấy phòng của bạn.' });
+    const activeContract = await Contract.exists({ room: room._id, status: 'active' });
+    if (req.body.status !== undefined) {
+      if (!['vacant', 'occupied', 'maintenance'].includes(req.body.status)) return res.status(400).json({ message: 'Trạng thái phòng không hợp lệ.' });
+      if (activeContract && req.body.status !== 'occupied') return res.status(409).json({ message: 'Phòng còn hợp đồng hiệu lực; hãy kết thúc hợp đồng trước khi đổi trạng thái.' });
+      if (!activeContract && req.body.status === 'occupied') return res.status(409).json({ message: 'Hãy tạo hợp đồng để chuyển phòng sang trạng thái đang thuê.' });
+    }
     const fields = ['code', 'price', 'area', 'description', 'amenities', 'status'];
     fields.forEach((field) => { if (req.body[field] !== undefined) room[field] = req.body[field]; });
+    if (req.body.building !== undefined) {
+      if (activeContract) return res.status(409).json({ message: 'Không thể chuyển dãy khi phòng còn hợp đồng hiệu lực.' });
+      const building = await Building.findOne({ _id: req.body.building, owner: req.user._id });
+      if (!building) return res.status(404).json({ message: 'Không tìm thấy dãy trọ của bạn.' });
+      room.building = building._id;
+    }
     await room.save();
     return res.json(room);
   } catch (error) { return next(error); }
@@ -122,6 +176,9 @@ router.delete('/rooms/:id', ...landlordOnly, async (req, res, next) => {
     const room = await ownedRoom(req.params.id, req.user._id);
     if (!room) return res.status(404).json({ message: 'Không tìm thấy phòng của bạn.' });
     if (await Contract.exists({ room: room._id, status: 'active' })) return res.status(409).json({ message: 'Kết thúc hợp đồng trước khi xóa phòng.' });
+    if (await Invoice.exists({ room: room._id }) || await RepairRequest.exists({ room: room._id }) || await Lead.exists({ room: room._id })) {
+      return res.status(409).json({ message: 'Phòng có lịch sử hóa đơn, khách hỏi thuê hoặc sửa chữa nên không thể xóa.' });
+    }
     await room.deleteOne();
     return res.json({ message: 'Đã xóa phòng.' });
   } catch (error) { return next(error); }
@@ -129,10 +186,14 @@ router.delete('/rooms/:id', ...landlordOnly, async (req, res, next) => {
 
 router.get('/contracts', protect, async (req, res, next) => {
   try {
-    const filter = req.user.role === 'tenant' ? { tenant: req.user._id } : {};
-    const contracts = await Contract.find(filter).populate('tenant', 'name email phone').populate({ path: 'room', populate: { path: 'building', select: 'name address owner' } }).sort({ createdAt: -1 });
-    const visible = req.user.role === 'landlord' ? contracts.filter((c) => String(c.room?.building?.owner) === String(req.user._id)) : contracts;
-    return res.json(visible);
+    let filter;
+    if (req.user.role === 'tenant') filter = { tenant: req.user._id };
+    else {
+      const buildings = await Building.find({ owner: req.user._id }).distinct('_id');
+      const rooms = await Room.find({ building: { $in: buildings } }).distinct('_id');
+      filter = { room: { $in: rooms } };
+    }
+    return res.json(await Contract.find(filter).populate('tenant', 'name email phone').populate({ path: 'room', populate: { path: 'building', select: 'name address owner' } }).sort({ createdAt: -1 }));
   } catch (error) { return next(error); }
 });
 
@@ -152,10 +213,15 @@ router.post('/contracts', ...landlordOnly, async (req, res, next) => {
     if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || startDate >= endDate || !Number.isFinite(deposit) || deposit < 0) {
       return res.status(400).json({ message: 'Ngày hợp đồng hoặc tiền cọc chưa hợp lệ.' });
     }
-    const contract = await Contract.create({ room: room._id, tenant: req.body.tenant, startDate, endDate, rentPrice: room.price, deposit });
-    room.status = 'occupied';
-    await room.save();
-    return res.status(201).json(contract);
+    const claimed = await Room.findOneAndUpdate({ _id: room._id, status: 'vacant' }, { $set: { status: 'occupied' } }, { new: true });
+    if (!claimed) return res.status(409).json({ message: 'Phòng vừa được nhận thuê; hãy tải lại danh sách phòng.' });
+    try {
+      const contract = await Contract.create({ room: room._id, tenant: req.body.tenant, startDate, endDate, rentPrice: room.price, deposit });
+      return res.status(201).json(contract);
+    } catch (error) {
+      if (!(await Contract.exists({ room: room._id, status: 'active' }))) await Room.findByIdAndUpdate(room._id, { status: 'vacant' });
+      throw error;
+    }
   } catch (error) { return next(error); }
 });
 
@@ -164,11 +230,14 @@ router.patch('/contracts/:id/terminate', ...landlordOnly, async (req, res, next)
     const contract = await Contract.findById(req.params.id).populate({ path: 'room', populate: { path: 'building' } });
     if (!contract || String(contract.room.building.owner) !== String(req.user._id)) return res.status(404).json({ message: 'Không tìm thấy hợp đồng của bạn.' });
     if (contract.status !== 'active') return res.status(409).json({ message: 'Hợp đồng đã kết thúc.' });
-    contract.status = 'terminated';
-    contract.endDate = new Date();
-    await contract.save();
+    const terminated = await Contract.findOneAndUpdate(
+      { _id: contract._id, status: 'active' },
+      { $set: { status: 'terminated', endDate: new Date() } },
+      { new: true }
+    );
+    if (!terminated) return res.status(409).json({ message: 'Hợp đồng vừa được kết thúc.' });
     await Room.findByIdAndUpdate(contract.room._id, { status: 'vacant' });
-    return res.json(contract);
+    return res.json(terminated);
   } catch (error) { return next(error); }
 });
 
@@ -209,12 +278,14 @@ router.post('/invoices/bulk', ...landlordOnly, async (req, res, next) => {
         const contract = await Contract.findOne({ room: room._id, status: 'active' });
         if (!contract) throw new Error('Phòng chưa có hợp đồng hiệu lực.');
         const building = room.building;
-        const previous = await Invoice.findOne({ room: room._id }).sort({ month: -1 });
+        const previous = await Invoice.findOne({ room: room._id, month: { $lt: month } }).sort({ month: -1 });
+        const nextInvoice = await Invoice.findOne({ room: room._id, month: { $gt: month } }).sort({ month: 1 });
+        if (nextInvoice) throw new Error(`Đã có hóa đơn kỳ ${nextInvoice.month}; không thể ghi lùi kỳ.`);
         const oldElectric = previous ? previous.newElectric : Number(row.oldElectric || 0);
         const oldWater = previous ? previous.newWater : Number(row.oldWater || 0);
         const newElectric = Number(row.newElectric);
         const newWater = Number(row.newWater);
-        if (![newElectric, newWater].every(Number.isFinite) || newElectric < oldElectric || newWater < oldWater) {
+        if (row.newElectric === '' || row.newElectric === null || row.newElectric === undefined || row.newWater === '' || row.newWater === null || row.newWater === undefined || ![newElectric, newWater].every(Number.isFinite) || newElectric < oldElectric || newWater < oldWater) {
           throw new Error(`Chỉ số mới phải là số và không thấp hơn số cũ (điện ${oldElectric}, nước ${oldWater}).`);
         }
         if (await Invoice.exists({ room: room._id, month })) throw new Error('Tháng này phòng đã có hóa đơn.');
@@ -318,7 +389,9 @@ router.post('/leads', async (req, res, next) => {
   try {
     const { roomId, name, phone, email = '', message = '' } = req.body;
     if (!validId(roomId) || !name?.trim() || !phone?.trim()) return res.status(400).json({ message: 'Nhập tên, số điện thoại và phòng cần hỏi.' });
-    if (!(await Room.exists({ _id: roomId }))) return res.status(404).json({ message: 'Không tìm thấy phòng.' });
+    const room = await Room.findById(roomId);
+    if (!room) return res.status(404).json({ message: 'Không tìm thấy phòng.' });
+    if (room.status !== 'vacant') return res.status(409).json({ message: 'Chỉ nhận đăng ký cho phòng còn trống.' });
     const lead = await Lead.create({ room: roomId, name, phone, email, message });
     return res.status(201).json({ message: 'Đã gửi thông tin. Chủ trọ sẽ liên hệ bạn.', leadId: lead._id });
   } catch (error) { return next(error); }

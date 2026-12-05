@@ -1,0 +1,98 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+@custom-variant dark (&:where(.dark, .dark *));
+
+.canvas-preview {
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.canvas-preview *,
+.canvas-preview *::before,
+.canvas-preview *::after {
+  box-sizing: border-box;
+}
+
+.canvas-preview h1,
+.canvas-preview h2,
+.canvas-preview h3,
+.canvas-preview p {
+  margin: 0;
+  letter-spacing: normal;
+}
+
+.canvas-preview button,
+.canvas-preview input,
+.canvas-preview select,
+.canvas-preview textarea {
+  font: inherit;
+}
+
+.canvas-preview button {
+  cursor: pointer;
+}
+
+.canvas-preview button:not([class*="border-"]) {
+  border: 0;
+}
+
+.canvas-preview .preview-hero-cta {
+  color: #065f46;
+  text-decoration: none;
+}
+
+.canvas-preview button:disabled {
+  cursor: not-allowed;
+}
+
+.canvas-preview img {
+  display: block;
+  max-width: 100%;
+}
+
+.canvas-preview table {
+  border-collapse: collapse;
+}
+
+.canvas-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(5px);
+}
+
+.canvas-modal-card {
+  width: 100%;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 20px;
+  background: #fff;
+  padding: 22px;
+  color: #0f172a;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 0.25);
+}
+
+.dark .canvas-modal-card {
+  border-color: #334155;
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .canvas-modal-card,
+  .canvas-modal-card * {
+    visibility: visible;
+  }
+  .canvas-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: white;
+  }
+}

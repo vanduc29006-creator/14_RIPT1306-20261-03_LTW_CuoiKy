@@ -1,27 +1,34 @@
-# Kịch bản quay demo (5–10 phút)
+# Kịch bản quay demo — Nhà Trọ An Bình
 
-**Thời lượng gợi ý:** khoảng 7 phút
-**Ứng dụng:** http://127.0.0.1:5174
+**Thời lượng video đã quay:** khoảng 6 phút 37 giây
+**Website:** `http://127.0.0.1:5174/` (chạy trên máy demo)
+**Lưu ý:** Giao diện demo lưu dữ liệu ở `localStorage`; không mô tả thao tác như đang gửi dữ liệu tới MongoDB.
 
-| Thời gian | Thao tác | Lời dẫn |
+| Thời gian gợi ý | Thao tác | Lời dẫn |
 | --- | --- | --- |
-| 00:00–00:30 | Giới thiệu đề tài và mở trang An Bình | “Em là Nguyễn Văn Đức, B25DCCC300, Nhóm 14. Đề tài quản lý nhà trọ dùng React, Express và MongoDB. Video trình bày các luồng khách tìm phòng, chủ trọ và người thuê.” |
-| 00:30–01:35 | Ở vai trò khách, tìm phòng, lọc giá/diện tích; chọn phòng trống và gửi lịch hẹn | “Danh sách chỉ hiển thị phòng trống. Bộ lọc tra theo mã phòng, dãy trọ, giá và diện tích; lịch xem được lưu vào API.” |
-| 01:35–02:20 | Bấm **Chủ trọ**, mở Tổng quan; chỉ doanh thu và công nợ | “Dashboard lấy doanh thu theo tháng và danh sách hóa đơn nợ từ MongoDB Aggregation.” |
-| 02:20–03:10 | Mở Dãy trọ và Phòng; xem dãy, giá, diện tích, trạng thái; thêm phòng nếu cần | “Chủ trọ quản lý nhiều dãy và thông tin phòng. Phòng có lịch sử nghiệp vụ sẽ được bảo vệ khỏi xóa nhầm.” |
-| 03:10–04:00 | Mở Hợp đồng; tạo hợp đồng cho phòng trống rồi kết thúc hợp đồng demo nếu cần | “Server chỉ nhận hợp đồng cho phòng trống, chặn hai hợp đồng hiệu lực cùng phòng và tự cập nhật trạng thái.” |
-| 04:00–05:10 | Mở Điện nước & hóa đơn; chọn tháng, nhập số mới trên bảng tất cả phòng; phát hành | “Server lấy chỉ số kỳ trước, áp giá theo dãy, tính tổng, từ chối chỉ số giảm và báo lỗi tại từng phòng.” |
-| 05:10–05:40 | Mở Khách hỏi thuê; xác nhận đã liên hệ | “Thông tin liên hệ của khách được gắn với phòng và chỉ chủ trọ sở hữu dãy mới xem được.” |
-| 05:40–06:10 | Mở Sửa chữa; chuyển trạng thái một yêu cầu | “Chủ trọ xem mô tả/ảnh và cập nhật mới, đang xử lý hoặc xong.” |
-| 06:10–07:00 | Bấm **Người thuê**; chuyển giữa phòng đang thuê, xem hợp đồng/hóa đơn và biên lai PDF | “Người thuê chỉ xem dữ liệu thuộc các hợp đồng của mình, có thể kiểm tra từng khoản và gửi yêu cầu sửa chữa.” |
+| 00:00–00:30 | Giới thiệu tên, mã sinh viên, nhóm và đề tài; mở trang chủ | “Em là Nguyễn Văn Đức, B25DCCC300, Nhóm 14. Đây là website Nhà Trọ An Bình, hỗ trợ khách tìm phòng và minh họa các luồng quản lý nhà trọ.” |
+| 00:30–01:20 | Vai trò khách: tìm/lọc phòng, mở thông tin phòng trống, gửi yêu cầu thuê hoặc lịch xem | “Khách có thể xem phòng còn trống, lọc danh sách và gửi thông tin quan tâm. Dữ liệu trình diễn được lưu trên trình duyệt.” |
+| 01:20–02:00 | Chuyển vai trò Chủ trọ; giới thiệu dashboard, số liệu và menu quản lý | “Chủ trọ xem tình hình phòng và truy cập các khu vực quản lý dãy, phòng, hợp đồng, hóa đơn, liên hệ và sửa chữa.” |
+| 02:00–02:55 | Mở Dãy trọ/Phòng; xem trạng thái và form thêm phòng/dãy; thao tác cập nhật nếu thuận tiện | “Màn hình cho phép theo dõi thông tin từng dãy và trạng thái phòng. Đây là luồng minh họa trên dữ liệu mẫu ở trình duyệt.” |
+| 02:55–03:40 | Mở Hợp đồng; trình bày danh sách, tạo hoặc kết thúc hợp đồng nếu cần | “Chủ trọ có thể gắn người thuê với phòng và theo dõi thời hạn hợp đồng.” |
+| 03:40–04:45 | Mở Điện nước và Hóa đơn; trình bày chỉ số, tổng tiền, trạng thái; mở chi tiết/biên lai | “Hệ thống minh họa cách nhập chỉ số điện nước, xem các khoản phí và trạng thái thanh toán. Có thể in biên lai qua chức năng in của trình duyệt.” |
+| 04:45–05:25 | Mở khu vực Khách liên hệ/Sửa chữa; duyệt yêu cầu và trạng thái | “Chủ trọ theo dõi lịch hẹn, yêu cầu thuê và sự cố do người thuê gửi.” |
+| 05:25–06:15 | Chuyển Người thuê; xem hợp đồng, hóa đơn/biên lai và gửi yêu cầu sửa chữa | “Người thuê có màn hình riêng để xem hợp đồng, khoản phí và gửi yêu cầu sửa chữa.” |
+| 06:15–06:37 | Tổng kết; nhắc phạm vi bản demo | “Đây là bản giao diện demo độc lập. Mã nguồn server Express/MongoDB được để riêng trong thư mục server và chưa tích hợp với giao diện này.” |
 
-## Chuẩn bị trước khi quay
+## Chuẩn bị phát lại
 
-1. Chạy MongoDB và trong thư mục server chạy npm run seed, sau đó npm run dev.
-2. Trong thư mục client chạy npm run dev; mở http://127.0.0.1:5174.
-3. Seed tạo phòng P101/P102/P302 đang thuê, P201/P202 còn trống, P301 bảo trì; tháng hiện tại chưa có hóa đơn để demo phát hành.
-4. Quay màn hình 1280 × 720 trở lên, tắt thông báo desktop và không để lộ tài khoản cá nhân.
-5. Dùng các nút vai trò để chuyển tài khoản demo; mật khẩu chung trong README là Demo@12345.
-6. Kiểm tra video có tiếng thuyết minh và nằm trong khoảng 5–10 phút trước khi nộp.
+1. Tại thư mục `client/`, chạy `npm install` nếu chưa cài dependencies, rồi `npm run dev`.
+2. Mở URL Vite ghi trong terminal, mặc định `http://127.0.0.1:5174/`.
+3. Chuyển vai trò bằng các nút trên website; dữ liệu ban đầu nạp từ mã nguồn và sau đó lưu trong `localStorage`.
+4. Muốn khôi phục dữ liệu demo, dùng nút đặt lại dữ liệu demo trên giao diện.
+5. API server không cần chạy để xem giao diện. Nếu trình bày server, chạy riêng theo README và nói rõ chưa kết nối với client.
 
-**Lưu ý:** Video phải ghi lại website đang chạy và thao tác thực tế; không dùng Canvas preview hay dữ liệu chỉ nằm ở state cục bộ.
+## Tài khoản giao diện
+
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Chủ trọ | `chutro@anbinh.vn` | `123456` |
+| Người thuê P.202 | `duc@ptit.edu.vn` | `123456` |
+| Người thuê P.102 | `nam@gmail.com` | `123456` |
+| Khách | Không cần đăng nhập | — |

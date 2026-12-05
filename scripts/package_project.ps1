@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$archiveName = 'Nhom14_RIPT1306-20261-03_LTW_CuoiKy'
-$destination = Join-Path (Split-Path -Parent $root) ((Split-Path -Leaf $root) + '.zip')
+$archiveName = '14_RIPT1306-20261-03_LTW_CuoiKy'
+$destination = Join-Path (Split-Path -Parent $root) ($archiveName + '.zip')
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $excludedDirectories = @('.git', 'node_modules', 'dist', 'rendered', '__pycache__')

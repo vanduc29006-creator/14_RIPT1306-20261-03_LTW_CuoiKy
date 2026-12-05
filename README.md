@@ -1,99 +1,93 @@
-# Hệ thống quản lý nhà trọ An Bình
+# Nhà Trọ An Bình — Đồ án RIPT1306
 
-**Học phần:** RIPT1306 - Lập trình Web  
 **Nhóm:** 14  
-**Thành viên:** Nguyễn Văn Đức - B25DCCC300  
-**Đề tài:** Website giới thiệu phòng trọ và quản lý vận hành nhà trọ
+**Thành viên:** Nguyễn Văn Đức — B25DCCC300
+**Đề tài:** Website tìm phòng và quản lý nhà trọ
 
-Ứng dụng gồm giao diện React/Vite + Tailwind CSS, API Express và cơ sở dữ liệu MongoDB. Giao diện sử dụng thiết kế Nhà Trọ An Bình ở cổng 5174; các thao tác chính đọc/ghi qua API và lưu vào MongoDB.
+## Tình trạng bản nộp
 
-## Chức năng
+Thư mục `client/` là giao diện React/Vite độc lập đang dùng để demo. Dữ liệu nghiệp vụ của giao diện được lưu trong `localStorage` trên trình duyệt; tài khoản mẫu và dữ liệu khởi tạo nằm trong mã nguồn giao diện. Thư mục `server/` chứa REST API Express/MongoDB và seed riêng. **Giao diện hiện tại chưa gọi API trong `server/`; hai phần chưa được tích hợp thành một ứng dụng full-stack.**
 
-- Khách chỉ xem phòng còn trống; tìm theo mã, dãy hoặc mô tả, lọc theo khoảng giá và diện tích, rồi để lại thông tin liên hệ.
-- Người thuê xem các hợp đồng đang có hiệu lực, chuyển giữa nhiều phòng, xem đủ khoản trong hóa đơn, in/lưu biên lai PDF và gửi yêu cầu sửa chữa kèm ảnh.
-- Chủ trọ quản lý nhiều dãy trọ, thêm/sửa phòng, tạo/kết thúc hợp đồng; hệ thống tự đồng bộ trạng thái phòng theo hợp đồng.
-- Chủ trọ nhập chỉ số điện nước cho tất cả phòng đang thuê trên một bảng, nhận lỗi theo từng dòng, phát hành hóa đơn và ghi nhận thanh toán.
-- Dashboard dùng MongoDB Aggregation để tổng hợp doanh thu theo tháng và liệt kê từng hóa đơn còn nợ.
-- Phân quyền theo vai trò, xác thực bằng JWT, mật khẩu băm với bcrypt.
-- Tự khởi tạo dữ liệu minh họa bằng lệnh seed. Seed cập nhật theo khóa để có thể chạy lại.
+Không có dịch vụ triển khai công khai cho bản này. Có thể chạy client độc lập theo hướng dẫn dưới đây. API chỉ cần chạy riêng nếu muốn xem/đánh giá phần server.
 
-Ba nút vai trò trên thanh đầu trang dùng phiên khách hoặc đăng nhập tài khoản demo để trình diễn. Không còn Canvas preview hay frontend cũ trong `client/src`.
+## Chức năng giao diện demo
+
+- **Khách:** xem phòng còn trống, tìm kiếm/lọc theo thông tin phòng, gửi yêu cầu thuê hoặc lịch hẹn xem phòng.
+- **Chủ trọ:** xem dashboard, quản lý dãy/phòng và trạng thái phòng, tạo/kết thúc hợp đồng, lập hóa đơn theo chỉ số điện nước, theo dõi thanh toán, xem yêu cầu thuê và sửa chữa.
+- **Người thuê:** xem hợp đồng, hóa đơn và biên lai, gửi yêu cầu sửa chữa.
+- Dữ liệu demo được lưu ở trình duyệt. Nút đặt lại dữ liệu demo khôi phục trạng thái ban đầu trên trình duyệt đó.
 
 ## Yêu cầu
 
-- Node.js 20.19 trở lên (hoặc Node.js 22.12 trở lên) và npm.
-- MongoDB Community Server đang chạy trên `mongodb://127.0.0.1:27017`.
+- Node.js 20.19+ (hoặc 22.12+) và npm.
+- MongoDB Community chỉ cần nếu chạy API trong `server/`.
 
-## Cài đặt trên Windows
+## Chạy giao diện React
 
 Mở PowerShell tại thư mục dự án:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\setup.ps1
+cd client
+npm install
+npm run dev
 ```
 
-Sau đó mở **hai cửa sổ PowerShell** tại thư mục dự án.
+Mở URL Vite hiển thị trong terminal (mặc định `http://127.0.0.1:5174`). Không cần MongoDB để demo giao diện.
 
-**Cửa sổ 1 - API:**
+### Tài khoản demo giao diện
+
+Các nút vai trò trên website cho phép chuyển nhanh. Nếu đăng nhập thủ công:
+
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Chủ trọ | `chutro@anbinh.vn` | `123456` |
+| Người thuê phòng P.202 | `duc@ptit.edu.vn` | `123456` |
+| Người thuê phòng P.102 | `nam@gmail.com` | `123456` |
+| Khách | Không cần đăng nhập | — |
+
+Đây là tài khoản trình diễn phía client, không phải tài khoản xác thực của API.
+
+## Chạy REST API riêng (tùy chọn)
+
+1. Cài MongoDB Community và khởi động MongoDB tại `mongodb://127.0.0.1:27017`.
+2. Mở một PowerShell khác tại thư mục dự án:
 
 ```powershell
 cd server
+npm install
+Copy-Item .env.example .env
 npm run seed
 npm run dev
 ```
 
-**Cửa sổ 2 - giao diện:**
+API mặc định chạy tại `http://localhost:5002`; health check: `http://localhost:5002/api/health`.
 
-```powershell
-cd client
-npm run dev
-```
+Tài khoản do seed tạo cho API:
 
-Mở `http://127.0.0.1:5174`. API chạy tại `http://localhost:5002`; kiểm tra trạng thái qua `http://localhost:5002/api/health`.
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Chủ trọ | `chutro@demo.local` | `Demo@12345` |
+| Người thuê | `nguoithue1@demo.local` | `Demo@12345` |
+| Người thuê | `nguoithue2@demo.local` | `Demo@12345` |
 
-Nếu muốn thay đổi kết nối, sao chép `server/.env.example` thành `server/.env`. Tương tự, có thể sao chép `client/.env.example` thành `client/.env`. Không đưa các tệp `.env` thật lên kho mã.
+Seed cập nhật dữ liệu mẫu trong MongoDB. Đây là dữ liệu riêng của API và không làm thay đổi dữ liệu `localStorage` trong giao diện.
 
-## Tài khoản minh họa
-
-Các tài khoản đăng nhập được seed có mật khẩu chung `Demo@12345`. Nút **Chủ trọ** và **Người thuê** trên giao diện đăng nhập các tài khoản tương ứng để demo:
-
-| Vai trò | Email |
-| --- | --- |
-| Chủ trọ | `chutro@demo.local` |
-| Người thuê phòng 101 | `nguoithue1@demo.local` |
-| Người thuê phòng 102 | `nguoithue2@demo.local` |
-
-Khách tìm phòng không cần đăng nhập. Form đăng ký vẫn có trong API (`POST /api/auth/register`); giao diện thay thế hiện tập trung vào ba luồng demo và không hiển thị trang đăng ký riêng. Tài khoản mẫu chỉ dùng để trình diễn.
-
-## Cấu trúc thư mục
+## Cấu trúc
 
 ```text
-client/       React, Tailwind CSS, Lucide React và giao diện responsive 5174
-server/       Express API, middleware, Mongoose models, seed data
-docs/         Báo cáo, mô hình dữ liệu và kịch bản demo
-scripts/      Hỗ trợ cài đặt môi trường Windows
+client/       React, Vite, Tailwind CSS, Lucide React; demo lưu localStorage
+server/       Express API, Mongoose models, MongoDB seed
+docs/         Báo cáo PDF/DOCX, checklist và kịch bản demo
+scripts/      Script cài đặt và tạo gói mã nguồn
 ```
 
-## API chính
+Các API chính trong `server/` gồm xác thực, dãy/phòng, hợp đồng, hóa đơn, thống kê, sửa chữa và khách hỏi thuê. Xem chi tiết ở `server/routes/api.js`.
 
-| Nhóm | Đường dẫn |
-| --- | --- |
-| Đăng ký, đăng nhập, tài khoản hiện tại | `/api/auth/register`, `/api/auth/login`, `/api/auth/me` |
-| Tòa nhà và phòng | `/api/buildings`, `/api/buildings/:id`, `/api/rooms`, `/api/rooms/:id` |
-| Hợp đồng | `/api/contracts`, `/api/contracts/:id/terminate` |
-| Hóa đơn, doanh thu, công nợ | `/api/invoices`, `/api/invoices/bulk`, `/api/invoices/:id/paid`, `/api/stats/revenue`, `/api/stats/debts` |
-| Sửa chữa và khách hỏi thuê | `/api/repairs`, `/api/leads` |
+## Hồ sơ nộp
 
-## Báo cáo và trình diễn
+- Báo cáo PDF (không quá 20 trang) và DOCX chỉnh sửa được ở `docs/`.
+- Kịch bản quay ở `docs/DEMO_SCRIPT.md`, lời dẫn ở `docs/NOI_DUNG_THUYET_TRINH.md`.
+- Video demo là tệp riêng, không nằm trong ZIP mã nguồn.
+- Checklist và giới hạn hiện tại của sản phẩm ở `docs/CHECKLIST_NOP_BAI.md`.
 
-- Báo cáo PDF và bản DOCX chỉnh sửa được nằm trong `docs/`.
-- Kịch bản quay demo 5–10 phút nằm trong `docs/DEMO_SCRIPT.md`; lời dẫn thuyết trình nằm trong `docs/NOI_DUNG_THUYET_TRINH.md`; checklist nộp bài nằm trong `docs/CHECKLIST_NOP_BAI.md`.
-- Tạo ZIP trên Windows bằng script PowerShell `package_project.ps1` trong thư mục `scripts`; tệp ZIP được đặt cạnh thư mục dự án và bỏ qua `.env`, thư viện cài đặt, bản dựng và dữ liệu upload.
-- Mã nguồn được lưu trữ công khai tại [GitHub](https://github.com/vanduc29006-creator/14_RIPT1306-20261-03_LTW_CuoiKy). Các bước chạy trên đây dùng dữ liệu cục bộ; website chưa được cấu hình dịch vụ hosting/miền, và bài nộp chưa được tải lên Drive/S-Link.
-
-## Ghi chú bảo mật và giới hạn
-
-Đây là bản đồ án chạy cục bộ. Trước khi triển khai internet cần thay `JWT_SECRET`, cấu hình HTTPS/CORS/giới hạn tốc độ, sao lưu MongoDB, thiết lập lưu ảnh bền vững và rà soát quyền truy cập theo từng tài nguyên. Không dùng dữ liệu mẫu cho người dùng thật.
-
-
+Tệp `.env`, thư viện cài đặt, bản dựng và dữ liệu tải lên không được đưa vào Git. Không sử dụng thông tin cá nhân thật trong dữ liệu demo.

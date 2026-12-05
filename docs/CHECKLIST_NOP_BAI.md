@@ -1,34 +1,28 @@
-# Checklist trước khi nộp
+# Checklist nộp đồ án — Nhóm 14
 
-## Mã nguồn
+## Thành phần theo yêu cầu
 
-- [x] Repo GitHub public có thư mục client, server, README, seed và hướng dẫn chạy.
-- [x] Frontend đã thay bằng giao diện Nhà Trọ An Bình ở cổng 5174; các file Canvas và giao diện cũ đã gỡ khỏi client/src.
-- [x] Khách chỉ xem phòng trống; có tìm theo mã/dãy/mô tả và lọc giá, diện tích.
-- [x] Chủ trọ quản lý nhiều dãy và phòng, lập/kết thúc hợp đồng, chốt điện nước hàng loạt, xem doanh thu/công nợ.
-- [x] API đồng bộ trạng thái phòng với hợp đồng; chặn hợp đồng hiệu lực trùng phòng và chặn khách đăng ký phòng không trống.
-- [x] Người thuê xem nhiều hợp đồng của mình, hóa đơn đủ khoản và yêu cầu sửa chữa; API giới hạn dữ liệu theo tài khoản.
-- [x] Có tài khoản demo cho chủ trọ và hai người thuê; seed cập nhật dữ liệu mẫu theo khóa.
-- [x] README ghi yêu cầu môi trường, cách cài đặt/chạy và cách chạy seed.
-- [x] ZIP dự án loại .env, node_modules, dist, .git và dữ liệu upload.
+- [x] Repo GitHub public có tên `14_RIPT1306-20261-03_LTW_CuoiKy`, gồm `client/`, `server/` và README.
+- [x] README hướng dẫn chạy giao diện, chạy API riêng, tài khoản demo giao diện và tài khoản seed API.
+- [x] Có lệnh chạy script seed MongoDB (`cd server; npm run seed`).
+- [x] Báo cáo PDF và bản DOCX chỉnh sửa được; PDF cần giữ tối đa 20 trang.
+- [x] Video demo thật đã quay: khoảng 6 phút 37 giây, nằm trong giới hạn 5–10 phút.
+- [ ] Tải ZIP mã nguồn, báo cáo PDF và video lên Google Drive; kiểm tra quyền xem và lấy link thư mục.
+- [ ] Dán link Drive lên S-Link trước hạn.
+- [ ] Triển khai client/server/Atlas: mục khuyến khích, chưa thực hiện.
 
-## Báo cáo và trình diễn
+## Mô tả chính xác phiên bản được demo
 
-- [x] Báo cáo PDF không quá 20 trang và có DOCX chỉnh sửa được.
-- [x] Có mô hình dữ liệu, lời dẫn thuyết trình và kịch bản demo 5–10 phút.
-- [ ] Quay video demo thật từ website ở cổng 5174, kiểm tra độ dài và âm thanh.
-- [ ] Tải ZIP, PDF và video lên Google Drive, sau đó nộp link Drive trên S-Link.
-- [ ] Kiểm tra quyền truy cập Drive và thông tin nộp bài của giảng viên.
-- [ ] Website chưa triển khai lên Vercel/Render; đây là mục khuyến khích, không bắt buộc.
+- `client/` là giao diện React/Vite chạy độc lập, dữ liệu lưu trong `localStorage` của trình duyệt.
+- `server/` có REST API Express/MongoDB và seed riêng; giao diện mới chưa kết nối tới API này.
+- Vì vậy, không trình bày rằng các thao tác website đang ghi vào MongoDB. Tài khoản giao diện và tài khoản seed API là hai bộ riêng.
+- Ứng dụng chưa có link triển khai trực tuyến.
 
-## Thông tin nhóm
+## Trước khi gửi
 
-Nhóm 14 có một thành viên theo thông tin đã cung cấp: Nguyễn Văn Đức, B25DCCC300. Nếu lớp yêu cầu nhóm nhiều thành viên, xác nhận với giảng viên trước khi nộp.
+1. Tải cả ba tệp (ZIP, PDF, MP4) lên một thư mục Drive.
+2. Mở quyền phù hợp để thầy có thể xem/tải; thử mở link bằng cửa sổ ẩn danh.
+3. Đảm bảo PDF không quá 20 trang, MP4 phát được và thời lượng 5–10 phút.
+4. Dán link thư mục Drive vào bài tập trên S-Link.
 
-## Chạy trên máy mới
-
-1. Cài Node.js 20.19+ (hoặc 22.12+) và MongoDB Community.
-2. Chạy scripts/setup.ps1 trong PowerShell tại thư mục dự án.
-3. Trong server, chạy npm run seed và npm run dev.
-4. Trong client, chạy npm run dev.
-5. Mở http://127.0.0.1:5174; kiểm tra API tại http://localhost:5002/api/health.
+**Thông tin nhóm:** Nhóm 14 — Nguyễn Văn Đức, B25DCCC300.

@@ -1,21 +1,31 @@
-# Mô hình dữ liệu
+# Mô hình dữ liệu trong đồ án
 
-MongoDB sử dụng các collection do Mongoose tạo.
+## Dữ liệu giao diện demo (`client/`)
 
-| Collection | Trường chính | Quan hệ và mục đích |
+Giao diện hiện dùng state React và lưu dữ liệu vào một khóa `localStorage` trong trình duyệt. Đây là dữ liệu trình diễn phía client, chưa đồng bộ với MongoDB.
+
+| Nhóm dữ liệu | Thuộc tính tiêu biểu | Quan hệ/nghiệp vụ |
 | --- | --- | --- |
-| users | name, email, phone, passwordHash, role | Tài khoản chủ trọ và người thuê; email duy nhất, mật khẩu lưu dạng băm. |
-| buildings | name, address, electricPrice, waterPrice, serviceFee, owner | Tòa nhà thuộc một chủ trọ; lưu đơn giá dịch vụ. |
-| rooms | building, code, area, price, status, description, amenities | Phòng thuộc tòa nhà, có mã duy nhất trong từng tòa nhà. |
-| contracts | room, tenant, startDate, endDate, rentPrice, deposit, status | Liên kết phòng với người thuê theo thời hạn. |
-| invoices | room, contract, tenant, month, oldElectric, newElectric, electricPrice, oldWater, newWater, waterPrice, serviceFee, total, paid, paidAt | Hóa đơn điện nước theo tháng; một hóa đơn cho mỗi phòng và tháng. |
-| repairrequests | room, tenant, description, images, status | Yêu cầu bảo trì gắn với phòng/người thuê; ảnh lưu ở server/uploads. |
-| leads | room, name, phone, email, message, status | Lời nhắn và lịch hẹn từ khách quan tâm phòng. |
+| User | id, name, email, phone, role | Vai trò chủ trọ hoặc người thuê; tài khoản mẫu được khai báo trong client. |
+| Block | id, name, address | Dãy trọ chứa các phòng. |
+| Room | id, blockId, area, price, status, amenities | Phòng thuộc một dãy và có trạng thái trống/đang thuê/bảo trì. |
+| Contract | id, roomId, tenantId, thời hạn, tiền cọc, status | Liên kết phòng với tài khoản người thuê. |
+| Invoice | id, roomId, tenantId, tháng, chỉ số, chi phí, status | Chi tiết phí và trạng thái thanh toán cho kỳ thuê. |
+| Ticket | id, roomId, tenantId, mô tả, ảnh, status | Yêu cầu sửa chữa của người thuê. |
+| Inquiry | id, roomId, thông tin liên hệ, lịch xem, status | Khách quan tâm phòng và lịch hẹn. |
 
-## Luồng chính
+## Mô hình trong MongoDB (`server/`)
 
-1. Một tòa nhà chứa nhiều phòng. Phòng có thể có các hợp đồng theo thời gian; hợp đồng hiệu lực làm phòng chuyển sang trạng thái đang thuê.
-2. Hóa đơn gắn với phòng, hợp đồng, người thuê và tháng. Server lấy chỉ số kỳ trước, đơn giá của tòa nhà và tính tổng tiền.
-3. Yêu cầu sửa chữa gắn với người thuê và phòng có hợp đồng hiệu lực. Server giới hạn ảnh tải lên.
-4. Khách gửi lời nhắn hỏi phòng; chủ trọ cập nhật trạng thái liên hệ.
-5. API xác thực tài khoản bằng JWT và giới hạn dữ liệu theo vai trò.
+Phần server là REST API độc lập, dùng Mongoose. Các model nằm trong `server/models/index.js`:
+
+| Collection | Thuộc tính chính | Mục đích |
+| --- | --- | --- |
+| users | name, email, phone, passwordHash, role | Tài khoản API; mật khẩu băm ở server. |
+| buildings | name, address, owner, đơn giá | Dãy trọ và cấu hình phí. |
+| rooms | building, code, area, price, status | Phòng thuộc dãy. |
+| contracts | room, tenant, dates, deposit, status | Quan hệ thuê phòng. |
+| invoices | room, contract, tenant, month, meters, amount, status | Hóa đơn theo kỳ. |
+| repairs | room, tenant, description, images, status | Sự cố và yêu cầu sửa chữa. |
+| leads | room, contact, message, status | Khách hỏi thuê. |
+
+`server/seed.js` tạo dữ liệu mẫu trong MongoDB. **Hai mô hình hiện chưa được đồng bộ với nhau:** giao diện mới lưu tại localStorage và chưa gọi API server.
